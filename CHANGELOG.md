@@ -8,6 +8,20 @@ Categorías: **Añadido** (algo nuevo) · **Cambiado** (algo existente se compor
 
 ## [Sin publicar]
 
+### 2026-12-13
+
+#### Eliminado
+- Retiro definitivo de Fly.io y del servidor Express / SSR heredado:
+  - Eliminación de los artefactos de despliegue de Fly.io (`.github/workflows/fly-deploy.yml`, `fly.toml`, `Dockerfile`, `.dockerignore`).
+  - Eliminación de `src/server.ts`, `test/server.test.ts`, la vista HTML SSR (`src/views/html.ts`, `test/views/html.test.ts`), `tsconfig.build.json` y las dependencias `express` / `@types/express`.
+  - Eliminación de `SCRAPE_TOKEN` en `.env.example` y del fallback obsoleto de Fly.io en `.github/workflows/deploy-gh-pages.yml`, `frontend/vite.config.ts` y `frontend/src/services/api.ts`.
+
+#### Cambiado
+- Consolidación de scripts locales sobre la API Serverless (`package.json`, `.vscode/launch.json`):
+  - `npm start` y `npm run dev` pasan a ejecutar `src/api/run-local.ts` (`tsx` / `tsx watch`) con paridad respecto a `ApiFunctionUrl`.
+  - El workflow `deploy-gh-pages.yml` ahora falla de forma explícita si falta `VITE_API_BASE_URL` en `secrets` o `vars`.
+- Actualización de documentación y documentos fundacionales SDD (`README.md`, `CLAUDE.md`, `specs/constitution.md`, `specs/mission.md`, `specs/tech-stack.md`, `specs/roadmap.md`, `specs/README.md`) reflejando la arquitectura vigente en AWS (`FondosStack`), GitHub Pages (`fondos.harima.top`), GitHub Actions (`scrape-bbva.yml`) e invocación manual de `TybaScraperFunction` (incluyendo tip de PowerShell 5.1 UTF-8 sin BOM).
+
 ### 2026-10-10
 
 #### Añadido

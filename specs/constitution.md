@@ -15,8 +15,8 @@ Este archivo captura los principios, restricciones y estándares no negociables 
   - **Servicios Prohibidos por Costo:** Queda vetado el uso de Amazon S3 como hosting, Amazon API Gateway y AWS Secrets Manager por generar costos al haber expirado la ventana de 12 meses.
 - **Infraestructura como Código (IaC):** AWS CDK utilizando **TypeScript**.
 - **Lenguaje de Nuevos Componentes:** **TypeScript** con compilación estricta (`strict: true`).
-- **Absorción y Retiro del Código Legado:**
-  El servidor monolítico original en JavaScript (`legacy/`) ha sido completamente absorbido y superado por el servidor Express unificado en TypeScript (`src/server.ts`, `src/views/html.ts`, `src/domain/tea.ts`) y los micro-scrapers serverless en `src/scrapers/`. Fly.io despliega ahora sobre la base moderna tipada mediante Dockerfile multi-stage, quedando el código legado retirado sin deuda técnica.
+- **Absorción y Retiro del Código Legado y Servidor Fly.io:**
+  El servidor monolítico original (`legacy/`), el servidor Express (`src/server.ts`) y la vista SSR heredada (`src/views/html.ts`) han sido completamente retirados junto con los artefactos de Fly.io (`fly.toml`, `Dockerfile`). La plataforma opera exclusivamente bajo arquitectura Serverless desacoplada en AWS (`FondosStack`), ingesta programada en GitHub Actions (BBVA) y SPA estática en GitHub Pages (`frontend/`).
 
 ## Privacidad, Seguridad y Credenciales
 

@@ -1,7 +1,7 @@
 # Misión del producto
 
 > **Nombre del proyecto:** Fondos Mutuos Perú (`fondos`)
-> **Estado:** Fase 0 (Migración a AWS Serverless con SDD)
+> **Estado:** Producción (AWS Serverless + GitHub Pages + GitHub Actions)
 
 ## Pitch
 Un comparador y visualizador analítico de fondos mutuos peruanos que calcula el rendimiento real del periodo neto de comisiones de administración, respaldado por una arquitectura Serverless desacoplada de costo \$0 en AWS y gobernado por Spec-Driven Development (SDD).
@@ -9,7 +9,7 @@ Un comparador y visualizador analítico de fondos mutuos peruanos que calcula el
 ## Problema
 1. **Falta de comparabilidad neta:** Las sociedades administradoras de fondos mutuos (SAF) publican valores cuota y rentabilidades brutas, dificultando conocer la ganancia neta real descontando la comisión anual de administración (`fee`).
 2. **Dispersión de información:** Cada entidad (BBVA Asset Management, Inteligo/ERNI, Credicorp Capital/Tyba) tiene su propio portal cerrado o formatos incompatibles, imposibilitando un análisis unificado en un solo gráfico interactivo.
-3. **Costo innecesario de servidores continuos:** Mantener un servidor tradicional 24/7 (como una máquina en Fly.io o Docker) para ejecutar un scraper una vez al día resulta ineficiente e innecesario cuando puede resolverse con arquitectura Serverless Event-Driven a costo \$0.
+3. **Costo innecesario de servidores continuos:** Mantener un servidor tradicional 24/7 para ejecutar un scraper una vez al día resulta ineficiente e innecesario cuando puede resolverse con arquitectura Serverless Event-Driven a costo \$0.
 
 ## Qué hace la app (y qué no)
 - **Qué hace:**
@@ -17,7 +17,7 @@ Un comparador y visualizador analítico de fondos mutuos peruanos que calcula el
   - Calcula la variación del periodo neta de comisión mediante la fórmula: `(último / primero - 1) * (100 - fee)`.
   - Permite filtrar por periodo de días (1 a 3650), moneda y nivel de riesgo (1 a 7).
   - Grafica las series temporales con colores consistentes mediante Chart.js.
-  - Ofrece dos vías de consumo: API / Dashboard tradicional en Fly.io y nueva arquitectura Serverless en AWS con frontend estático en GitHub Pages.
+  - Expone la API analítica mediante AWS Lambda Function URL (`ApiFunctionUrl`) y un dashboard SPA estático en GitHub Pages (`fondos.harima.top`).
 - **Qué NO hace:**
   - No es una plataforma transaccional ni permite comprar/vender participaciones de fondos.
   - No requiere inicio de sesión ni almacena datos personales de usuarios (privacidad total).
@@ -40,7 +40,7 @@ Un comparador y visualizador analítico de fondos mutuos peruanos que calcula el
 - Scrapers especializados e independientes para ERNI (Inteligo), BBVA (ASO Past-returns) y Tyba.
 - Almacenamiento unificado de cuotas históricas en MongoDB Atlas M0.
 - Cálculo de variación relativa neta y ranking por periodo seleccionado.
-- Orquestación automática diaria mediante Amazon EventBridge Scheduler.
+- Orquestación automática diaria post-cierre de mercado: ERNI mediante Amazon EventBridge Scheduler (`23:00 UTC`), BBVA mediante GitHub Actions (`scrape-bbva.yml`, `23:15 UTC` por bloqueo Akamai en IPs AWS según `IF-002`) y Tyba mediante invocación manual directa a `TybaScraperFunction`.
 
 ### Complementarias
 - Dashboard estático servido en GitHub Pages con Chart.js.

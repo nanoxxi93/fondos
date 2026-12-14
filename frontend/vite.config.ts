@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
   const target =
     env.VITE_API_BASE_URL ||
     env.VITE_API_TARGET ||
-    'https://fondos-purple-fog-9801.fly.dev';
+    'http://localhost:3000';
 
   return {
     plugins: [react()],

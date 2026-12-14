@@ -9,7 +9,7 @@ Este directorio (`specs/`) contiene tanto los documentos fundacionales del proye
 Estos archivos mandan sobre todo el código y deben ser consultados continuamente por las skills:
 
 - [`mission.md`](mission.md) — Qué es Fondos Mutuos Perú, para quién está diseñado y su propuesta de valor.
-- [`constitution.md`](constitution.md) — Los principios no negociables: Serverless puro, regla de \$0 Always Free, TypeScript estricto, preservación del legado Fly.io y TDD.
+- [`constitution.md`](constitution.md) — Los principios no negociables: Serverless puro, regla de \$0 Always Free, TypeScript estricto, retiro del legado y TDD.
 - [`tech-stack.md`](tech-stack.md) — La pila tecnológica (AWS CDK en TypeScript, MongoDB Atlas M0, Lambdas, EventBridge Scheduler, Function URLs, GitHub Pages).
 - [`roadmap.md`](roadmap.md) — Fases de evolución del proyecto.
 - [`intentos-fallidos.md`](intentos-fallidos.md) — Registro de enfoques y herramientas descartadas (incluyendo IF-001: descarte de DynamoDB por estrangulamiento de RCU/WCU).

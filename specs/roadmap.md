@@ -1,7 +1,6 @@
 # Hoja de ruta (Roadmap)
 
-> **Versión publicada:** v1.0.0 (Legacy en Fly.io)
-> **Estado actual:** Fase 4 Completada (Dashboard SPA en GitHub Pages)
+> **Estado actual:** Producción Serverless 100% en AWS + GitHub Pages (`fondos.harima.top`) + GitHub Actions (Fly.io y Express retirados)
  
 ## Fase 0: Validación Técnica y Bases SDD (Completada)
 - [x] Establecer gobernanza Spec-Driven Development (SDD) importando plantilla de `sdd-template`.
@@ -48,7 +47,8 @@
 
 
 ### En main, sin versión todavía
-- Ninguna.
+- Retiro definitivo de Fly.io (`fly.toml`, `Dockerfile`, `.dockerignore`, `.github/workflows/fly-deploy.yml`) y del servidor Express / SSR heredado (`src/server.ts`, `src/views/html.ts`).
+- Consolidación de la arquitectura 100% Serverless (`FondosStack` en AWS CDK + GitHub Pages `fondos.harima.top` + `scrape-bbva.yml` + invocación manual de `TybaScraperFunction`).
 
 ### Después de la 2.0.0
 - Notificaciones vía SNS / Telegram ante anomalías o fallos en las APIs bancarias.

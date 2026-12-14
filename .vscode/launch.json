@@ -2,11 +2,12 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Launch Program",
-      "program": "${workspaceFolder}/dist/src/server.js",
-      "request": "launch",
+      "name": "Launch API Local",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "src/api/run-local.ts"],
       "skipFiles": ["<node_internals>/**"],
       "type": "node",
+      "request": "launch",
       "envFile": "${workspaceFolder}/.env"
     }
   ]

@@ -1,12 +1,12 @@
 import type { HealthResponse, TeaChartData } from '../types/funds.js';
 
 // En desarrollo con Vite usamos ruta relativa '' para que el proxy de Vite
-// reenvíe las peticiones a Fly.io o al backend sin restricciones de CORS en el navegador.
-// En producción (ej. GitHub Pages) o con VITE_DIRECT_API=true se utiliza la URL absoluta configurada.
+// reenvíe las peticiones al backend local sin restricciones de CORS en el navegador.
+// En producción (ej. GitHub Pages) o con VITE_DIRECT_API=true se utiliza VITE_API_BASE_URL.
 const API_BASE_URL: string = (
   import.meta.env.DEV && !import.meta.env.VITE_DIRECT_API
     ? ''
-    : (import.meta.env.VITE_API_BASE_URL || 'https://fondos-purple-fog-9801.fly.dev')
+    : (import.meta.env.VITE_API_BASE_URL || '')
 ).replace(/\/+$/, '');
 
 export interface FetchTeaParams {
@@ -81,7 +81,7 @@ export async function fetchHealth(): Promise<HealthResponse> {
       return data as HealthResponse;
     }
   } catch {
-    // Si no es JSON (como en Fly.io que responde texto "OK"), verificar contenido
+    // Si la respuesta no es JSON, verificar contenido de texto plano
   }
 
   const isOk = rawText.toUpperCase().includes('OK');

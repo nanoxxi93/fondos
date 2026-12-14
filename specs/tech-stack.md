@@ -1,6 +1,6 @@
 # Tech Stack
 
-> **Estado:** Fase 0 (Migración a AWS Serverless con SDD)
+> **Estado:** Producción (AWS Serverless + GitHub Pages + GitHub Actions)
 
 ## 1. Restricciones de plataforma que definen la arquitectura
 
@@ -36,25 +36,31 @@ Al haber caducado los 12 meses de prueba estándar de AWS:
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        ARQUITECTURA DESACOPLADA                        │
 │                                                                        │
-│   [ EventBridge Scheduler ] ──────────> [ Lambda Scrapers (TS) ]       │
-│        (Cron diario)                               │                   │
+│   [ EventBridge 23:00 UTC ] ──────────> [ ErniScraperFunction (TS) ]   │
+│   [ GitHub Actions 23:15 UTC ] ───────> [ Scraper BBVA (IF-002) ]      │
+│   [ aws lambda invoke (manual) ] ─────> [ TybaScraperFunction (TS) ]   │
+│                                                    │                   │
 │                                            (Upsert cuotas)             │
 │                                                    ▼                   │
 │                                           [ MongoDB Atlas M0 ]         │
 │                                                    ▲                   │
 │                                            (Query histórico)           │
 │                                                    │                   │
-│   [ Navegador / Usuario ] ──(HTTPS)───> [ Lambda Function URL ]        │
+│   [ Navegador / Usuario ] ──(HTTPS)───> [ ApiFunctionUrl (Lambda) ]  │
 │             │                                                          │
 │     (Carga Dashboard)                                                  │
 │             ▼                                                          │
-│   [ GitHub Pages (SPA) ]                                               │
+│   [ GitHub Pages (fondos.harima.top) ]                                 │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Estrategia de Conexión / Flujo de Datos
-1. **Flujo de Ingesta (Asíncrono):** Un evento diario de EventBridge Scheduler despierta a las funciones Lambda de scraping (BBVA, ERNI, Tyba), las cuales obtienen sus credenciales desde SSM Parameter Store, descargan las cuotas del día y ejecutan un upsert en la colección `quotas` de MongoDB Atlas.
-2. **Flujo de Consulta (Síncrono):** El usuario carga el dashboard estático (Chart.js) alojado en GitHub Pages. La aplicación realiza un `fetch()` a la Lambda Function URL con los filtros de periodo (`days`), moneda (`currency`) y riesgo (`risk`). La Lambda calcula la variación del periodo neta de comisión (`tea`) y devuelve el JSON formateado.
+1. **Flujo de Ingesta (Asíncrono / Desacoplado):**
+   - **ERNI:** EventBridge Scheduler dispara `ErniScraperFunction` diariamente a las `23:00 UTC`.
+   - **BBVA:** GitHub Actions (`.github/workflows/scrape-bbva.yml`) ejecuta `npm run scrape:bbva` diariamente a las `23:15 UTC` debido al bloqueo WAF de Akamai sobre IPs de AWS Lambda (`IF-002`; la regla de EventBridge permanece deshabilitada en `FondosStack`).
+   - **Tyba:** `TybaScraperFunction` se invoca manualmente bajo demanda vía `aws lambda invoke` pasando el token de sesión en el payload (sin Function URL).
+   - Todos los scrapers persisten sus cuotas mediante upsert en la colección `quotas` de MongoDB Atlas.
+2. **Flujo de Consulta (Síncrono):** El usuario carga el dashboard SPA (React + Vite + Chart.js) alojado en GitHub Pages (`fondos.harima.top`). La aplicación realiza un `fetch()` a `ApiFunctionUrl` con los filtros de periodo (`days`), moneda (`currency`) y riesgo (`risk`). La Lambda `ApiFunction` calcula la variación del periodo neta de comisión (`tea`) y devuelve el JSON formateado.
 
 ---
 
@@ -79,23 +85,20 @@ Al haber caducado los 12 meses de prueba estándar de AWS:
 
 ```text
 fondos/
+├── .github/workflows/      # Pipelines CI/CD (deploy-gh-pages, scrape-bbva, sdd-validation)
+├── frontend/               # SPA estática en React + Vite + Tailwind (fondos.harima.top)
 ├── infra/                  # Infraestructura como Código (AWS CDK)
 │   ├── bin/                # Entrypoint de la app CDK
 │   ├── lib/                # Stacks y Constructs (FondosStack, FondosFunction)
 │   └── test/               # Tests de infraestructura (cdk assertions)
-├── src/                    # Código modular en TypeScript (Serverless & Express)
-│   ├── scrapers/           # Handlers e integración bancaria de BBVA, ERNI y Tyba
-│   ├── api/                # Handler de la Lambda Function URL (cálculo TEA & health)
+├── src/                    # Código modular en TypeScript (Serverless)
+│   ├── scrapers/           # Handlers e integración bancaria de BBVA, ERNI y Tyba + run-local.ts
+│   ├── api/                # Handler de ApiFunction (Lambda Function URL), tipos TypeBox y run-local.ts
 │   ├── domain/             # Motor matemático puro de variación relativa neta (TEA)
-│   ├── views/              # Renderizador HTML SSR para el dashboard sin frameworks
-│   ├── shared/             # Conexión singleton a MongoDB Atlas, config y utilidades
-│   └── server.ts           # Servidor Express unificado para Fly.io y ejecución local
-├── legacy/                 # [LEGACY] Código histórico en JavaScript puro (preservado)
-├── Dockerfile              # Dockerfile multi-stage ligero en la raíz para Fly.io
-├── fly.toml                # Configuración de despliegue en Fly.io
+│   └── shared/             # Conexión singleton a MongoDB Atlas, config SSM/env y utilidades
+├── test/                   # Suite de pruebas unitarias (Vitest)
 ├── specs/                  # Documentación y ciclo SDD
 └── scripts/                # Scripts de validación SDD y gobernanza
-
 ```
 
 ---
